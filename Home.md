@@ -1,8 +1,9 @@
-# 스톡브리프(stockbrief)
+# 스톡브리프(Stock Brief)
 
-프로젝트 기간: 2026.06.01 ~  
-서비스 바로가기: 추후 추가  
-피그마 기획 : https://www.figma.com/design/o23qO6ahpSRr49tEhgi5xe/Stock-Brief-1.0.0?node-id=7937-54124&t=6Kfa5SHaGdpP18Oc-1
+- 프로젝트 기간: 2026.06.01 ~  
+- 서비스 바로가기: 추후 추가  
+- 피그마 기획 : https://www.figma.com/design/o23qO6ahpSRr49tEhgi5xe/Stock-Brief-1.0.0?node-id=7937-54124&t=6Kfa5SHaGdpP18Oc-1
+
 ---
 
 ## 목차
