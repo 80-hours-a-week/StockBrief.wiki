@@ -460,3 +460,33 @@ P1 adds nullable columns to `chat_sessions`:
 Index:
 
 - `chat_sessions(user_id, updated_at)`.
+
+## 7. Ingestion Idempotency Table
+
+### ingestion_runs
+
+Tracks every ingestion job execution for replay detection and deduplication. Before running a job, workers check this table by `run_id` or `(job_type, provider, input_hash)` to skip already-succeeded runs.
+
+| Field | Type | Required | Example | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | uuid | yes | `...` | Primary key. |
+| `run_id` | text | yes | `opendart-2026-06-17-005930` | Stable public run identifier. Unique. |
+| `job_type` | text | yes | `disclosure` | `disclosure`, `news`, `price`, `financial`, `score`. |
+| `provider` | text | yes | `OpenDART` | `OpenDART`, `NAVER`, `KRX`. |
+| `target_scope` | jsonb | yes | `{"ticker":"005930"}` | Scope of the run (ticker, date range, etc.). Defaults to `{}`. |
+| `status` | text | yes | `succeeded` | `started`, `succeeded`, `partial_failed`, `failed`, `replayed`. |
+| `input_hash` | text | yes | `sha256:abc123...` | SHA-256 of normalized input params. Used for replay detection. |
+| `started_at` | timestamptz | yes | `2026-06-17T09:00:00Z` | Job start time. |
+| `completed_at` | timestamptz | no | `2026-06-17T09:01:23Z` | Job end time. Null while running. |
+| `result_counts` | jsonb | yes | `{"inserted":12,"updated":3,"skipped":1}` | Outcome summary. Defaults to `{}`. |
+| `error_summary` | jsonb | no | `{"error_type":"rate_limited","message":"..."}` | Null on success. |
+| `created_at` | timestamptz | yes | `2026-06-17T09:00:00Z` | Inserted time. |
+| `updated_at` | timestamptz | yes | `2026-06-17T09:01:23Z` | Last update time. |
+
+Constraints and indexes:
+
+- Unique `ingestion_runs.run_id` (`uq_ingestion_runs_run_id`).
+- Index `(job_type, provider, status)` for status lookups per provider.
+- Index `started_at` for time-range queries and monitoring.
+
+Migration: `0003_ingestion_runs` (revision follows `0002_p1_auth_user_state`).
